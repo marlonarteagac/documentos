@@ -3,8 +3,8 @@ stages:
 
 build-job:
   stage: build
-  image: python:3.11
+  image: python:3.10   # 👈 usamos 3.10 en lugar de 3.11
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - echo "Pipeline ejecutado correctamente ✅"
+    - echo "✅ Dependencias instaladas correctamente"
