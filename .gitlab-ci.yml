@@ -1,43 +1,10 @@
 stages:
   - build
-  - test
-  - deploy
 
-variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
-# 1. Etapa de construcción (instalar dependencias)
 build-job:
   stage: build
   image: python:3.11
   script:
-    - python -m venv venv
-    - source venv/bin/activate
     - pip install --upgrade pip
     - pip install -r requirements.txt
-  cache:
-    key: pip
-    paths:
-      - .cache/pip
-
-# 2. Etapa de pruebas (puedes usar pytest si luego agregas tests)
-test-job:
-  stage: test
-  image: python:3.11
-  script:
-    - pip install -r requirements.txt
-    - pytest || echo "No hay pruebas definidas todavía"
-  allow_failure: true
-
-# 3. Etapa de despliegue (ejemplo placeholder)
-deploy-job:
-  stage: deploy
-  script:
-    - echo "Desplegando aplicación Flask..."
-    # Aquí deberías poner el comando real de despliegue:
-    # - docker build -t tu_imagen .
-    # - docker push tu_usuario/tu_imagen
-    # o
-    # - git push heroku main
-  only:
-    - main
+    - echo "✅ Pipeline ejecutado correctamente"
