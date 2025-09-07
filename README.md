@@ -1,4 +1,4 @@
-# 🛠️ API de Gestión de SOAT, Tecnomecánica y Licencias
+# API de Gestión de SOAT, Tecnomecánica y Licencias
 
 Este proyecto es una API que permitirá gestionar la información relacionada con el SOAT, la revisión tecnomecánica y las licencias de conducción de motocicletas en X empresa. Es útil para centralizar y automatizar el control de vencimientos y validaciones.
 
