@@ -1,11 +1,12 @@
 from flask import Flask
 from config import Config
-
 from vista.vista_inicio_ruta import inicio_bp
+from flask_cors import CORS
 
 def create_app():
+  
     app = Flask(__name__)
-
+    CORS(app)
 
     # Registrar blueprints
 
