@@ -4,7 +4,7 @@ function App() {
   const [mensaje, setMensaje] = useState("Cargando...");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:5000/") // 👈 tu endpoint Flask
+    fetch("http://127.0.0.1:5000/") // endpoint Flask
       .then((res) => res.json())
       .then((data) => {
         setMensaje(data.mensaje); // asumiendo que tu API devuelve {"message": "..."}
