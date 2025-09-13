@@ -1,6 +1,9 @@
 from flask import Flask
 from config import Config
 from vista.vista_inicio import inicio_bp
+from vista.vista_cliente import cliente_bp
+from vista.vista_documentos import documento_bp
+from vista.vista_inicio import inicio_bp
 from flask_cors import CORS
 from modelo import db
 
@@ -19,6 +22,9 @@ def create_app():
     # Registrar blueprints
 
     app.register_blueprint(inicio_bp)  # inicio de la aplicacion
+    app.register_blueprint(cliente_bp)  # clientes
+    app.register_blueprint(documento_bp)  # docuementos
+
     return app
 
 if __name__ == "__main__":
