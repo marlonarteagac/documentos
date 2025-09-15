@@ -1,26 +1,20 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Menu from "./vista/menu";
+import Inicio from "./componentes/inicio";
+import Cliente from "./componentes/cliente";
 
 function App() {
-  const [mensaje, setMensaje] = useState("Cargando...");
-
-  useEffect(() => {
-    fetch("http://127.0.0.1:5000/") // endpoint Flask
-      .then((res) => res.json())
-      .then((data) => {
-        setMensaje(data.mensaje); // asumiendo que tu API devuelve {"message": "..."}
-      })
-      .catch((error) => {
-        console.error("Error al consumir la API:", error);
-        setMensaje("Error al cargar el mensaje");
-      });
-  }, []);
-
   return (
-    <div style={{ fontFamily: "Arial", padding: "20px" }}>
-      <h1>Frontend en React</h1>
-      <p>Mensaje desde la API:</p>
-      <strong>{mensaje}</strong>
-    </div>
+    <Router>
+      <Menu />
+      <div className="p-4">
+        <Routes>
+          <Route path="/" element={<Inicio/>} />
+          <Route path="/clientes" element={<Cliente/>} />
+          <Route path="/documentos" element={<p>Aquí irá Documentos 📄</p>} />
+        </Routes>
+      </div>
+    </Router>
   );
 }
 

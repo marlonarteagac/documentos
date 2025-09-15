@@ -10,7 +10,6 @@ Este proyecto es una API que permitirá gestionar la información relacionada co
   - Licencias de conducción
 - Validaciones de fechas de vencimiento
 - Estructura modular para escalar fácilmente
-- Listado de vehículos y estado de sus documentos
 
 ## Requisitos
 
