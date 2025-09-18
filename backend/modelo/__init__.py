@@ -1,8 +1,8 @@
 from flask_sqlalchemy import SQLAlchemy
 
-# Inicializamos SQLAlchemy (sin app todavía, se hace en app.py)
+# Inicializamos SQLAlchemy
 db = SQLAlchemy()
 
-# Importamos los modelos para que SQLAlchemy los registre
+# Importamos los modelos DESPUÉS de inicializar db
 from .modelo_cliente import Cliente
-
+from .modelo_documento import Documento 
