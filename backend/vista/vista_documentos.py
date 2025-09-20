@@ -1,5 +1,7 @@
 from flask import Blueprint, request, jsonify
-from controlador.controlador_documento import crear_documento, obtener_documentos, obtener_documento, eliminar_documento
+from controlador.controlador_documento import (
+    obtener_documentos, 
+    )
 
 documento_bp = Blueprint("documento_bp", __name__)
 

@@ -4,12 +4,13 @@ from vista.vista_inicio import inicio_bp
 from vista.vista_cliente import cliente_bp
 from vista.vista_documentos import documento_bp
 from vista.vista_inicio import inicio_bp
+from vista.vista_admin_clientes import admin_clientes_bp
+
 from flask_cors import CORS
 from modelo import db
 
 
 def create_app():
-  
     app = Flask(__name__)
     CORS(app)
 
@@ -24,8 +25,10 @@ def create_app():
     app.register_blueprint(inicio_bp)  # inicio de la aplicacion
     app.register_blueprint(cliente_bp)  # clientes
     app.register_blueprint(documento_bp)  # docuementos
+    app.register_blueprint(admin_clientes_bp) #admin para clientes
 
     return app
+
 
 if __name__ == "__main__":
     app = create_app()
