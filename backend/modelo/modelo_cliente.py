@@ -15,7 +15,7 @@ class Cliente(db.Model):
     
     documentos = db.relationship("Documento", backref="cliente_rel", cascade="all, delete-orphan", lazy=True)
     
-    def to_dict(self, include_documentos=True):
+    def to_dict(self, documentos=True):
         data = {
             "id": self.id,
             "cedula": self.cedula,
@@ -26,6 +26,6 @@ class Cliente(db.Model):
             "cargo": self.cargo,
             "area": self.area,
         }
-        if include_documentos:
+        if documentos:
             data["documentos"] = [d.to_dict() for d in self.documentos]
         return data

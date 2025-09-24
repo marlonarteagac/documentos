@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from autenticacion.aute_token import validar_token
 from controlador.controlador_cliente import (
     obtener_clientes,
     obtener_cliente,
@@ -11,6 +12,7 @@ admin_clientes_bp = Blueprint("admin_clientes_bp", __name__)
 
 #ruta para ver los clientes existentes
 @admin_clientes_bp.route("/admin/clientes", methods=["GET"])
+@validar_token
 def get_clientes():
     clientes = obtener_clientes()
     return jsonify([c.to_dict() for c in clientes])
