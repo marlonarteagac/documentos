@@ -1,4 +1,5 @@
 from flask import Flask
+from vista.revisar_documento import revisar_documentos_bp
 from config import Config
 from vista.vista_inicio import inicio_bp
 from vista.vista_cliente import cliente_bp
@@ -26,6 +27,7 @@ def create_app():
     app.register_blueprint(cliente_bp)  # clientes
     app.register_blueprint(documento_bp)  # docuementos
     app.register_blueprint(admin_clientes_bp) #admin para clientes
+    app.register_blueprint(revisar_documentos_bp)  # documentos vencidos
 
     return app
 
