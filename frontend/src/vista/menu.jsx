@@ -16,6 +16,9 @@ function Menu() {
         <li className="nav-item">
           <Link className="nav-link" to="/documentos">Documentos</Link>
         </li>
+              <li className="nav-item">
+          <Link className="nav-link" to="/admin/clientes">Administrar</Link>
+        </li>
       </ul>
     </div>
   </div>

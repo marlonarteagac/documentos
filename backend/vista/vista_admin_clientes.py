@@ -12,7 +12,7 @@ admin_clientes_bp = Blueprint("admin_clientes_bp", __name__)
 
 #ruta para ver los clientes existentes
 @admin_clientes_bp.route("/admin/clientes", methods=["GET"])
-@validar_token
+#@validar_token
 def get_clientes():
     clientes = obtener_clientes()
     return jsonify([c.to_dict() for c in clientes])

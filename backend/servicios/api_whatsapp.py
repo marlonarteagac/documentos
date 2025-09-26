@@ -1,13 +1,13 @@
 import requests 
 
-TOKEN = "EAANwn29BvOwBPppYhvLEx2RJZAYi6sZAOras9js8KSz2cvUQSlAgSUJa1ldMzHQTnHq8o4SeTbNw7ZCNUqvZBEfB8ZBiGz1DcYzMO4DYeWruM4iAYyPQeKtGp8aCzc4OxZAkDKjw6309L2VTUFnFFbuWZAGO6HsoZA5NoWyh30rBRQ8oH5Ev6yU2TnvVOINZBVDzSvCI8kZC68qZBLtwFDmRk8bXBaU4VQfG0415PI7hMB7ZBN0XEtJlt8uoRdq9UCMhuAZDZD"
+TOKEN = "EAANwn29BvOwBPtsKp83ve9EFE2YlaORxq9iRj88PFtxMZAQ7jMHVmUl6EtZARs4KjZAcPZA8JDlkH01EGT7xcWwfsaFg9ZAg9OCQgdUyuyfi78jyBUFU7lXZA2W0NVsc5lZC04ZB3Lp0Nsg0Uns3FO0ZA9w3ZA12ZAc8vZAZBnT8jDrLZAOVBzkIJl6ZBXbUVyA0nfWHo5N6FuoQWZAmApJAv7FT6bluLUzVXYZAJSOgNAAiea152hgIo55ZCwPVQgYDlir33DeAZDZD"
 PHONE_NUMBER_ID = "791421414056118"
 URL = f"https://graph.facebook.com/v22.0/{PHONE_NUMBER_ID}/messages"
 
-def enviar_whatsapp(mensaje, numero):
+def enviar_whatsapp(numero):
     """Enviar mensaje de texto por WhatsApp"""
     headers = {
-        "Authorization": f"Bearer {TOKEN}",
+        "Authorization": f"Bearer {TOKEN}", 
         "Content-Type": "application/json"
     }
     data = {
