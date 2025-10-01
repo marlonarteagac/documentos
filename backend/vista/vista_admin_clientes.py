@@ -1,6 +1,8 @@
 from flask import Blueprint, jsonify, request
 from autenticacion.aute_token import validar_token
+from controlador.controlador_documento import crear_documento
 from controlador.controlador_cliente import (
+    crear_cliente_con_documento,
     obtener_clientes,
     obtener_cliente,
     crear_cliente,
@@ -29,21 +31,21 @@ def get_cliente(id):
 #ruta para agregar un cliente
 @admin_clientes_bp.route("/admin/clientes", methods=["POST"])
 def post_cliente():
-
     data = request.get_json()
 
     if not data:
         return jsonify({"error": "Datos JSON requeridos"}), 400
 
-    nc = crear_cliente(data)
+    try:
+        cliente = crear_cliente_con_documento(data)
 
-    if not nc:
-        return jsonify({"error": "No se pudo crear el cliente"}), 400
+        return jsonify({
+            "cliente": cliente.to_dict(),
+            "message": "Cliente y documentos creados exitosamente"
+        }), 201
 
-    return jsonify(nc.to_dict(), {
-        "message": "Cliente creado exitosamente",
-
-    }), 201
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
 
 # Ruta para actualizar/editar los campos de un cliente
 

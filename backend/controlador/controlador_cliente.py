@@ -1,5 +1,7 @@
 from modelo import db
 from modelo.modelo_cliente import Cliente
+from modelo.modelo_documento import Documento
+from datetime import datetime
 
 def crear_cliente(data):
 
@@ -60,4 +62,41 @@ def eliminar_cliente(id):
     db.session.delete(cliente)
     db.session.commit()
     
+    return cliente
+
+def crear_cliente_con_documento(data):
+    # Validar campos de cliente
+    campos_requeridos = ['cedula','nombre', 'apellido', 'correo', 'telefono', 'cargo', 'area']
+    for campo in campos_requeridos:
+        if campo not in data:
+            raise ValueError(f"Campo requerido faltante: {campo}")
+
+    # Crear cliente
+    cliente = Cliente(
+        cedula=data["cedula"],
+        nombre=data["nombre"],
+        apellido=data["apellido"],
+        correo=data["correo"],
+        telefono=data["telefono"],
+        cargo=data["cargo"],
+        area=data["area"]
+    )
+    db.session.add(cliente)
+    db.session.flush()  # obtiene el id antes de commit
+
+    # Crear documento(s) asociado(s)
+    documentos_data = data.get("documentos", [])
+    for doc_data in documentos_data:
+        documento = Documento(
+            tipo=doc_data["tipo"],
+            numero=doc_data.get("numero"),
+            entidad=doc_data.get("entidad"),
+            categoria=doc_data.get("categoria"),
+            fecha_expedicion=datetime.strptime(doc_data["fecha_expedicion"], "%Y-%m-%d"),
+            fecha_vigencia=datetime.strptime(doc_data["fecha_vigencia"], "%Y-%m-%d"),
+            cliente_id=cliente.id
+        )
+        db.session.add(documento)
+
+    db.session.commit()
     return cliente

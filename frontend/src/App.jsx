@@ -3,6 +3,7 @@ import Menu from "./vista/menu";
 import Inicio from "./componentes/inicio";
 import Cliente from "./componentes/cliente";
 import AdminClientes from "./componentes/admin_clientes";
+import FormularioCrearCliente from "./componentes/crear_cliente_documento";
 
 function App() {
   return (
@@ -13,7 +14,9 @@ function App() {
           <Route path="/" element={<Inicio/>} />
           <Route path="/clientes" element={<Cliente/>} />
           <Route path="/documentos" element={<p>Aquí irá Documentos 📄</p>} />
-                  <Route path="/admin/clientes" element={<AdminClientes/>} />
+          <Route path="/admin/clientes" element={<AdminClientes/>} />
+          <Route path="/admin/clientes/crear" element={<FormularioCrearCliente/>} />
+          
         </Routes>
       </div>
     </Router>

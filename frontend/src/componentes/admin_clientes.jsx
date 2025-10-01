@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { obtenerClientes } from "../api/admin_clientes";
+import { useNavigate } from "react-router-dom"; 
+import { Fragment } from "react"; // para evitar errores de <tr> + fragment
 
 function AdminClientes() {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [clienteActivo, setClienteActivo] = useState(null);
+
+  const navigate = useNavigate(); //
 
   useEffect(() => {
     obtenerClientes()
@@ -28,18 +32,15 @@ function AdminClientes() {
   };
 
   const handleCrear = () => {
-    // Aquí mostrarías un formulario modal o navegarías a /admin/clientes/crear
-    alert("Crear nuevo cliente (a implementar)");
+    navigate("/admin/clientes/crear"); // 👈 ahora sí funciona
   };
 
   const handleEditar = (cliente) => {
-    // Aquí puedes navegar o abrir un modal con los datos de `cliente`
     alert(`Editar cliente: ${cliente.nombre} (a implementar)`);
   };
 
   const handleEliminar = (clienteId) => {
     if (window.confirm("¿Estás seguro de eliminar este cliente?")) {
-      // Aquí haces la petición DELETE al backend
       alert(`Eliminar cliente con ID: ${clienteId} (a implementar)`);
     }
   };
@@ -62,13 +63,13 @@ function AdminClientes() {
             <th>Correo</th>
             <th>Teléfono</th>
             <th>Documentos</th>
-            <th>Acciones</th> {/* Nueva columna */}
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           {clientes.map((cliente) => (
-            <>
-              <tr key={cliente.id}>
+            <Fragment key={cliente.id}>
+              <tr>
                 <td>{cliente.nombre} {cliente.apellido}</td>
                 <td>{cliente.cargo}</td>
                 <td>{cliente.area}</td>
@@ -130,7 +131,7 @@ function AdminClientes() {
                   </td>
                 </tr>
               )}
-            </>
+            </Fragment>
           ))}
         </tbody>
       </table>
