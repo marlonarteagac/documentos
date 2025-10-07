@@ -1,3 +1,5 @@
+import os
+from flask import current_app
 from modelo import db
 from modelo.modelo_cliente import Cliente
 from modelo.modelo_documento import Documento
@@ -58,7 +60,15 @@ def eliminar_cliente(id):
     cliente = Cliente.query.get(id)
     if not cliente:
         return None
+ # 🔹 Eliminar documentos asociados y sus archivos
+    for doc in cliente.documentos:
+        if doc.archivo_pdf:
+            ruta_pdf = os.path.join(current_app.config['CARGA_DOCUMENTOS'], doc.archivo_pdf)
+            if os.path.exists(ruta_pdf):
+                os.remove(ruta_pdf)
+        db.session.delete(doc)
 
+    # 🔹 Eliminar el cliente
     db.session.delete(cliente)
     db.session.commit()
     
@@ -94,6 +104,7 @@ def crear_cliente_con_documento(data):
             categoria=doc_data.get("categoria"),
             fecha_expedicion=datetime.strptime(doc_data["fecha_expedicion"], "%Y-%m-%d"),
             fecha_vigencia=datetime.strptime(doc_data["fecha_vigencia"], "%Y-%m-%d"),
+            archivo_pdf=doc_data.get("archivo_pdf"),
             cliente_id=cliente.id
         )
         db.session.add(documento)

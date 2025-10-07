@@ -1,7 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { API_URL } from "../api/config";
+import { useParams, useNavigate } from "react-router-dom";
 
 function FormularioCrearCliente() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
   const [cliente, setCliente] = useState({
     cedula: "",
     nombre: "",
@@ -23,19 +28,49 @@ function FormularioCrearCliente() {
     },
   ]);
 
-  // Manejo de cambios en cliente
+  //si existe id, cargamos los datos del cliente
+  useEffect(() => {
+    if (!id) return; // modo creación
+
+    const fetchCliente = async () => {
+      try {
+        const res = await fetch(`${API_URL}/admin/clientes/${id}`);
+        const data = await res.json();
+
+        setCliente({
+          cedula: data.cedula || "",
+          nombre: data.nombre || "",
+          apellido: data.apellido || "",
+          correo: data.correo || "",
+          telefono: data.telefono || "",
+          cargo: data.cargo || "",
+          area: data.area || "",
+        });
+
+        setDocumentos(
+          data.documentos && data.documentos.length > 0 ? data.documentos : []
+        );
+      } catch (err) {
+        console.error("Error al cargar cliente:", err);
+        alert("No se pudieron cargar los datos del cliente");
+      }
+    };
+
+    fetchCliente();
+  }, [id]);
+
+  // 🔹 Manejo de cambios en cliente
   const handleClienteChange = (e) => {
     setCliente({ ...cliente, [e.target.name]: e.target.value });
   };
 
-  // Manejo de cambios en documentos
+  // 🔹 Manejo de cambios en documentos
   const handleDocumentoChange = (index, e) => {
     const nuevosDocs = [...documentos];
     nuevosDocs[index][e.target.name] = e.target.value;
     setDocumentos(nuevosDocs);
   };
 
-  // Agregar documento extra
   const agregarDocumento = () => {
     setDocumentos([
       ...documentos,
@@ -49,35 +84,76 @@ function FormularioCrearCliente() {
       },
     ]);
   };
-// Eliminar un documento por índice
-const eliminarDocumento = (index) => {
-  const nuevosDocs = documentos.filter((_, i) => i !== index);
-  setDocumentos(nuevosDocs);
-};
-  // Enviar datos al backend
+
+  const eliminarDocumento = (index) => {
+    const nuevosDocs = documentos.filter((_, i) => i !== index);
+    setDocumentos(nuevosDocs);
+  };
+
+  const handleArchivoChange = async (index, e) => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+
+    const formData = new FormData();
+    formData.append("archivo", archivo);
+
+    try {
+      const res = await fetch(`${API_URL}/admin/clientes/subir_pdf`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (data.archivo_pdf) {
+        const nuevosDocs = [...documentos];
+        nuevosDocs[index].archivo_pdf = data.archivo_pdf;
+        setDocumentos(nuevosDocs);
+        alert("Documento PDF subido correctamente");
+      } else {
+        alert("No se pudo guardar el archivo");
+      }
+    } catch (err) {
+      console.error("Error al subir archivo:", err);
+      alert("Error al subir el archivo");
+    }
+  };
+
+  // 🔹 Guardar o actualizar cliente
   const handleSubmit = async (e) => {
     e.preventDefault();
     const payload = { ...cliente, documentos };
 
     try {
-      const res = await fetch("http://localhost:5000/admin/clientes", {
-        method: "POST",
+      const method = id ? "PUT" : "POST";
+      const url = id
+        ? `${API_URL}/admin/clientes/${id}`
+        : `${API_URL}/admin/clientes`;
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json();
-      alert("✅ Cliente creado con éxito");
-      console.log(data);
+
+      if (!res.ok) {
+        alert(`Error: ${data.message || "No se pudo guardar el cliente"}`);
+        return;
+      }
+
+      alert(id ? "Cliente actualizado con éxito" : "Cliente creado con éxito");
+      navigate("/admin/clientes"); //
     } catch (err) {
       console.error(err);
-      alert("❌ Error al crear cliente");
+      alert(" Error al guardar cliente");
     }
   };
 
   return (
     <div className="container mt-4">
-      <h2 className="mb-4">Registrar Cliente</h2>
+      <h2 className="mb-4">{id ? "Editar Cliente" : "Registrar Cliente"}</h2>
       <form onSubmit={handleSubmit}>
         <div className="row g-3">
           <div className="col-md-6">
@@ -91,6 +167,7 @@ const eliminarDocumento = (index) => {
               required
             />
           </div>
+
           <div className="col-md-6">
             <label className="form-label">Nombre</label>
             <input
@@ -102,6 +179,7 @@ const eliminarDocumento = (index) => {
               required
             />
           </div>
+
           <div className="col-md-6">
             <label className="form-label">Apellido</label>
             <input
@@ -113,6 +191,7 @@ const eliminarDocumento = (index) => {
               required
             />
           </div>
+
           <div className="col-md-6">
             <label className="form-label">Correo</label>
             <input
@@ -124,6 +203,7 @@ const eliminarDocumento = (index) => {
               required
             />
           </div>
+
           <div className="col-md-6">
             <label className="form-label">Teléfono</label>
             <input
@@ -134,6 +214,7 @@ const eliminarDocumento = (index) => {
               onChange={handleClienteChange}
             />
           </div>
+
           <div className="col-md-6">
             <label className="form-label">Cargo</label>
             <input
@@ -144,15 +225,24 @@ const eliminarDocumento = (index) => {
               onChange={handleClienteChange}
             />
           </div>
+
           <div className="col-md-6">
             <label className="form-label">Área</label>
-            <input
+            <select
               type="text"
               className="form-control"
               name="area"
               value={cliente.area}
               onChange={handleClienteChange}
-            />
+            >
+              <option value="">Seleccione área</option>
+              <option value="Gerencia General">Gerencia General</option>
+              <option value="Administrativa">Administrativa</option>
+              <option value="Comercial">Comercial</option>
+              <option value="Planeacion y contruccion">
+                Planeacion y contrucción
+              </option>
+            </select>
           </div>
         </div>
 
@@ -164,14 +254,18 @@ const eliminarDocumento = (index) => {
             <div className="row g-3">
               <div className="col-md-6">
                 <label className="form-label">Tipo</label>
-                <input
+                <select
                   type="text"
                   className="form-control"
                   name="tipo"
                   value={doc.tipo}
                   onChange={(e) => handleDocumentoChange(index, e)}
-                  required
-                />
+                >
+                  <option value="">Seleccione un tipo </option>
+                  <option value="Soat">Soat</option>
+                  <option value="Tecnomecanica">Tecnomecanica</option>
+                  <option value="Licencia Conduccion">Licencia conducción</option>
+                </select>
               </div>
               <div className="col-md-6">
                 <label className="form-label">Número</label>
@@ -183,6 +277,7 @@ const eliminarDocumento = (index) => {
                   onChange={(e) => handleDocumentoChange(index, e)}
                 />
               </div>
+
               <div className="col-md-6">
                 <label className="form-label">Entidad</label>
                 <input
@@ -193,6 +288,7 @@ const eliminarDocumento = (index) => {
                   onChange={(e) => handleDocumentoChange(index, e)}
                 />
               </div>
+
               <div className="col-md-6">
                 <label className="form-label">Categoría</label>
                 <input
@@ -203,6 +299,7 @@ const eliminarDocumento = (index) => {
                   onChange={(e) => handleDocumentoChange(index, e)}
                 />
               </div>
+
               <div className="col-md-6">
                 <label className="form-label">Fecha Expedición</label>
                 <input
@@ -213,6 +310,7 @@ const eliminarDocumento = (index) => {
                   onChange={(e) => handleDocumentoChange(index, e)}
                 />
               </div>
+
               <div className="col-md-6">
                 <label className="form-label">Fecha Vigencia</label>
                 <input
@@ -222,17 +320,26 @@ const eliminarDocumento = (index) => {
                   value={doc.fecha_vigencia}
                   onChange={(e) => handleDocumentoChange(index, e)}
                 />
-                
               </div>
-              
-            </div><br></br>
-                  <button
-          type="button"
-          className="btn btn-danger mb-3"
-          onClick={() => eliminarDocumento(index)}
-        >
-          Eliminar Documento
-        </button>
+
+              <div className="col-md-12">
+                <label className="form-label">Archivo PDF</label>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="form-control"
+                  onChange={(e) => handleArchivoChange(index, e)}
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-danger mt-3"
+              onClick={() => eliminarDocumento(index)}
+            >
+              Eliminar Documento
+            </button>
           </div>
         ))}
 
@@ -244,12 +351,9 @@ const eliminarDocumento = (index) => {
           Agregar Documento
         </button>
 
-        
-
-
         <div>
           <button type="submit" className="btn btn-primary">
-            Guardar Cliente
+            {id ? "Actualizar Cliente" : "Guardar Cliente"}
           </button>
         </div>
       </form>
@@ -257,4 +361,4 @@ const eliminarDocumento = (index) => {
   );
 }
 
-export default FormularioCrearCliente
+export default FormularioCrearCliente;

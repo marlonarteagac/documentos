@@ -1,4 +1,6 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app, send_from_directory
+from werkzeug.utils import secure_filename
+import os
 from autenticacion.aute_token import validar_token
 from controlador.controlador_documento import crear_documento
 from controlador.controlador_cliente import (
@@ -77,3 +79,39 @@ def delete_cliente(id):
         "message": "Cliente eliminado exitosamente", }
 
     ), 200
+
+# Ruta para subir un archivo PDF
+@admin_clientes_bp.route("/admin/clientes/subir_pdf", methods=["POST"])
+def subir_pdf():
+    if "archivo" not in request.files:
+        return jsonify({"error": "No se envió ningún archivo"}), 400
+
+    archivo = request.files["archivo"]
+    if archivo.filename == "":
+        return jsonify({"error": "Archivo sin nombre"}), 400
+
+    # Validar extensión
+    if not archivo.filename.lower().endswith(".pdf"):
+        return jsonify({"error": "Solo se permiten archivos PDF"}), 400
+
+    # Crear carpeta si no existe
+    carpeta = current_app.config["CARGA_DOCUMENTOS"]
+    os.makedirs(carpeta, exist_ok=True)
+
+    # Guardar archivo con nombre seguro
+    nombre_seguro = secure_filename(archivo.filename)
+    ruta_archivo = os.path.join(carpeta, nombre_seguro)
+    archivo.save(ruta_archivo)
+
+    # Retornar ruta relativa
+    return jsonify({
+        "mensaje": "Archivo subido correctamente",
+        "archivo_pdf": nombre_seguro
+    }), 200
+
+
+# Ruta para servir archivos PDF 
+@admin_clientes_bp.route('/admin/cargas/<nombre_archivo>')
+def servir_pdf(nombre_archivo):
+    carpeta = current_app.config['CARGA_DOCUMENTOS']
+    return send_from_directory(carpeta, nombre_archivo)

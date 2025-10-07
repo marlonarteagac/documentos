@@ -16,7 +16,7 @@ function App() {
           <Route path="/documentos" element={<p>Aquí irá Documentos 📄</p>} />
           <Route path="/admin/clientes" element={<AdminClientes/>} />
           <Route path="/admin/clientes/crear" element={<FormularioCrearCliente/>} />
-          
+           <Route path="/admin/clientes/editar/:id" element={<FormularioCrearCliente />} />
         </Routes>
       </div>
     </Router>

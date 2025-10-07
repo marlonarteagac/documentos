@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { obtenerClientes } from "../api/cliente";
+import BotonVerPDF from "./boton_ver_pdf";
+
 
 function Clientes() {
   const [clientes, setClientes] = useState([]);
@@ -72,6 +74,7 @@ function Clientes() {
                             <th>Entidad</th>
                              <th>Expedición</th>
                             <th>Vigencia</th>
+                            <th>Documento</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -82,6 +85,9 @@ function Clientes() {
                               <td>{doc.entidad}</td>
                               <td>{doc.fecha_expedicion}</td>
                               <td>{doc.fecha_vigencia}</td>
+                               <td>
+                                <BotonVerPDF archivo_pdf={doc.archivo_pdf} />
+                              </td>
                             </tr>
                           ))}
                         </tbody>

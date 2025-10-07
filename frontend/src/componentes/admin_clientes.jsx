@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { obtenerClientes } from "../api/admin_clientes";
-import { useNavigate } from "react-router-dom"; 
-import { Fragment } from "react"; // para evitar errores de <tr> + fragment
-
+import { useNavigate } from "react-router-dom";
+import { Fragment } from "react";
+import BotonVerPDF from "./boton_ver_pdf";
+import { API_URL } from "../api/config";
 function AdminClientes() {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -32,17 +33,37 @@ function AdminClientes() {
   };
 
   const handleCrear = () => {
-    navigate("/admin/clientes/crear"); // 👈 ahora sí funciona
+    navigate("/admin/clientes/crear"); 
   };
 
   const handleEditar = (cliente) => {
-    alert(`Editar cliente: ${cliente.nombre} (a implementar)`);
+    navigate(`/admin/clientes/editar/${cliente.id}`);
   };
 
-  const handleEliminar = (clienteId) => {
-    if (window.confirm("¿Estás seguro de eliminar este cliente?")) {
-      alert(`Eliminar cliente con ID: ${clienteId} (a implementar)`);
+  const handleEliminar = async (clienteId) => {
+
+  if (!window.confirm("¿Estás seguro de eliminar este cliente?")) return;
+
+  try {
+    const response = await fetch(`${API_URL}/admin/clientes/${clienteId}`, {
+      method: "DELETE",
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      alert(`Error al eliminar: ${errorData.message || "Error desconocido"}`);
+      return;
     }
+
+    alert("Cliente eliminado exitosamente");
+
+    // 🔹 Actualiza la lista sin recargar
+    setClientes((prevClientes) => prevClientes.filter((c) => c.id !== clienteId));
+
+  } catch (error) {
+    console.error("Error al eliminar cliente:", error);
+    alert("Error de conexión con el servidor");
+  }
   };
 
   return (
@@ -70,19 +91,24 @@ function AdminClientes() {
           {clientes.map((cliente) => (
             <Fragment key={cliente.id}>
               <tr>
-                <td>{cliente.nombre} {cliente.apellido}</td>
+                <td>
+                  {cliente.nombre} {cliente.apellido}
+                </td>
                 <td>{cliente.cargo}</td>
                 <td>{cliente.area}</td>
                 <td>{cliente.correo}</td>
                 <td>{cliente.telefono}</td>
+
                 <td>
                   <button
                     className="btn btn-sm btn-outline-primary"
                     onClick={() => toggleDocumentos(cliente.id)}
                   >
-                    {clienteActivo === cliente.id ? "Ocultar" : "Ver"} Documentos
+                    {clienteActivo === cliente.id ? "Ocultar" : "Ver"}{" "}
+                    Documentos
                   </button>
                 </td>
+
                 <td>
                   <button
                     className="btn btn-sm btn-warning me-2"
@@ -111,6 +137,7 @@ function AdminClientes() {
                             <th>Entidad</th>
                             <th>Expedición</th>
                             <th>Vigencia</th>
+                            <th>Documento</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -121,12 +148,24 @@ function AdminClientes() {
                               <td>{doc.entidad}</td>
                               <td>{doc.fecha_expedicion}</td>
                               <td>{doc.fecha_vigencia}</td>
+                              <td>
+                                {doc.archivo_pdf ? (
+                                  <BotonVerPDF
+                                    archivo_pdf={doc.archivo_pdf}
+                                    clienteId={cliente.id}
+                                  />
+                                ) : (
+                                  <span className="text-muted">Sin PDF</span>
+                                )}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     ) : (
-                      <p className="text-muted m-0">Sin documentos registrados</p>
+                      <p className="text-muted m-0">
+                        Sin documentos registrados
+                      </p>
                     )}
                   </td>
                 </tr>
