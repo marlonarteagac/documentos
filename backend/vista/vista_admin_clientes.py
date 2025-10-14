@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from werkzeug.utils import secure_filename
 import os
 from autenticacion.aute_token import validar_token
-from controlador.controlador_documento import crear_documento
+from controlador.controlador_documento import crear_documento, actualizar_documento
 from controlador.controlador_cliente import (
     crear_cliente_con_documento,
     obtener_clientes,
@@ -54,14 +54,34 @@ def post_cliente():
 @admin_clientes_bp.route("/admin/clientes/<int:id>", methods=["PUT"])
 def put_cliente(id):
     data = request.get_json()
-    c = actualizar_cliente(id, data)
-    if not c:
-        return jsonify({"error": "Cliente no encontrado"}), 404
-    return jsonify(c.to_dict())
+
+    if not data:
+        return jsonify({"error": "Datos JSON requeridos"}), 400
+
+    try:
+        # 1. Primero actualiza los campos del cliente
+        cliente_actualizado = actualizar_cliente(id, data)
+
+        if not cliente_actualizado:
+            return jsonify({"error": "Cliente no encontrado"}), 404
+
+        # 2. Luego procesa los DOCUMENTOS
+        if "documentos" in data:
+            documentos = data["documentos"]
+
+            actualizar_documento(id, documentos)
+
+        return jsonify({
+            "message": "Cliente y documentos actualizados correctamente",
+            "cliente": cliente_actualizado.to_dict()
+        }), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
 
 
 #Ruta para eliminar un registro de la tabla clientes, actualmente por id, 
-# proxi buscar por cedula(unico) y eliminar ese id asociado a la cedula
+#buscar por cedula(unico) y eliminar ese id asociado a la cedula
 @admin_clientes_bp.route("/admin/clientes/<int:id>", methods=["DELETE"])
 def delete_cliente(id):
     """
