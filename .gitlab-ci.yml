@@ -16,34 +16,49 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
-stages:          # List of stages for jobs, and their order of execution
+stages: # List of stages for jobs, and their order of execution
   - build
   - test
   - deploy
 
-build-job:       # This job runs in the build stage, which runs first.
+#Variables globales para posterior despliegue en servidor
+variables:
+  FRONTEND_DIR: "frontend"
+  BACKEND_DIR: "backend"
+  DEPLOY_SERVER: "0.0.0.0" # se reemplaza en GitLab CI/CD Variables
+  DEPLOY_USER: "usuario"
+  DEPLOY_PATH: "/var/www/app"
+
+build-job: # This job runs in the build stage, which runs first.
   stage: build
   script:
     - echo "Compiling the code..."
     - echo "Compile complete."
+    - echo "Compilando frontend..."
+    - cd $FRONTEND_DIR && npm install && npm run build
+    - echo "⚙️ Instalando backend..."
+    - cd ../$BACKEND_DIR && pip install -r requirements.txt
 
-unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+unit-test-job: # This job runs in the test stage.
+  stage: test # It only starts when the job in the build stage completes successfully.
   script:
     - echo "Running unit tests... This will take about 60 seconds."
     - sleep 60
     - echo "Code coverage is 90%"
+    - echo "Ejecuta pruebas simuladas (no hay tests aún)"
 
-lint-test-job:   # This job also runs in the test stage.
-  stage: test    # It can run at the same time as unit-test-job (in parallel).
+lint-test-job: # This job also runs in the test stage.
+  stage: test # It can run at the same time as unit-test-job (in parallel).
   script:
     - echo "Linting code... This will take about 10 seconds."
     - sleep 10
     - echo "No lint issues found."
 
-deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+deploy-job: # This job runs in the deploy stage.
+  stage: deploy # It only runs when *both* jobs in the test stage complete successfully.
   environment: production
+  when: manual  # Para no desplegar automáticamente
   script:
+    - echo "Simula deploy a $DEPLOY_SERVER en la ruta $DEPLOY_PATH"
     - echo "Deploying application..."
     - echo "Application successfully deployed."
