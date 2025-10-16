@@ -1,9 +1,10 @@
 from datetime import datetime
 from flask import jsonify, Blueprint
-from servicios.api_whatsapp import enviar_whatsapp
-from modelo import  Documento
+from servicios.notificacion_whatsapp import enviar_whatsapp
+from modelo import Documento
 
 revisar_documentos_bp = Blueprint("revisar_documento", __name__)
+
 
 @revisar_documentos_bp.route("/revisar/documento", methods=["GET"])
 def revisar_documento():
@@ -24,7 +25,7 @@ def revisar_documento():
                 f"Hola {doc.cliente_rel.nombre}, tu documento '{doc.tipo}' con número {doc.numero} "
                 f"vence el {vence}. Te quedan {dias_restantes} días. ¡No olvides renovarlo!"
             )
-            respuesta = enviar_whatsapp(mensaje, doc.cliente_rel.telefono)
+            respuesta = enviar_whatsapp( doc.cliente_rel.telefono, mensaje)
         else:
             estado = "vigente"
             respuesta = None
@@ -39,7 +40,7 @@ def revisar_documento():
                 "nombre": doc.cliente_rel.nombre,
                 "telefono": doc.cliente_rel.telefono
             },
-            "whatsapp": respuesta
+         "whatsapp": respuesta
         })
 
     return jsonify(resultados)
