@@ -25,7 +25,8 @@ def revisar_documento():
                 f"Hola {doc.cliente_rel.nombre}, tu documento '{doc.tipo}' con número {doc.numero} "
                 f"vence el {vence}. Te quedan {dias_restantes} días. ¡No olvides renovarlo!"
             )
-            respuesta = enviar_whatsapp( doc.cliente_rel.telefono, mensaje)
+            telefono = "57"+str(doc.cliente_rel.telefono)
+            respuesta = enviar_whatsapp(telefono, mensaje)
         else:
             estado = "vigente"
             respuesta = None

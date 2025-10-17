@@ -1,12 +1,12 @@
 from flask import Flask
-from vista.revisar_documento import revisar_documentos_bp
+from vista.vista_revisar_documento import revisar_documentos_bp
 from config import Config
 from vista.vista_inicio import inicio_bp
 from vista.vista_cliente import cliente_bp
 from vista.vista_documentos import documento_bp
 from vista.vista_inicio import inicio_bp
 from vista.vista_admin_clientes import admin_clientes_bp
-
+from vista.vista_login import login_bp
 from flask_cors import CORS
 from modelo import db
 
@@ -22,7 +22,7 @@ def create_app():
     with app.app_context():
         db.create_all()
     # Registrar blueprints
-
+    app.register_blueprint(login_bp)  # autenticacion de la aplicación
     app.register_blueprint(inicio_bp)  # inicio de la aplicacion
     app.register_blueprint(cliente_bp)  # clientes
     app.register_blueprint(documento_bp)  # docuementos

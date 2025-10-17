@@ -6,3 +6,4 @@ db = SQLAlchemy()
 # Importamos los modelos DESPUÉS de inicializar db
 from .modelo_cliente import Cliente
 from .modelo_documento import Documento 
+from .modelo_usuario import Usuario 

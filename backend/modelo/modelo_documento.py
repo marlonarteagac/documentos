@@ -1,8 +1,9 @@
 from . import db
 
+
 class Documento(db.Model):
     __tablename__ = "documentos"
-    
+
     id = db.Column(db.Integer, primary_key=True)
     tipo = db.Column(db.String(100), nullable=False)
     numero = db.Column(db.String(100))
@@ -10,11 +11,12 @@ class Documento(db.Model):
     categoria = db.Column(db.String(100))
     fecha_expedicion = db.Column(db.Date)
     fecha_vigencia = db.Column(db.Date)
-    
     archivo_pdf = db.Column(db.String(255))
-    # ForeignKey - ¡VERIFICAR QUE ESTÉ BIEN ESCRITO!
-    cliente_id = db.Column(db.Integer, db.ForeignKey('clientes.id'), nullable=False)
     
+    # ForeignKey -
+    cliente_id = db.Column(db.Integer, db.ForeignKey(
+        'clientes.id'), nullable=False)
+
     def to_dict(self):
         return {
             "id": self.id,

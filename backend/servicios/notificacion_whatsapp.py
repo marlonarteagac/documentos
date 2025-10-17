@@ -23,6 +23,6 @@ def enviar_whatsapp(telefono, mensaje):
         if response.status_code == 200:
             print("✅ Mensaje enviado correctamente")
         else:
-            print(f"❌ Error {response.status_code}: {response.text}")
+            print(f"Error {response.status_code}: {response.text}")
     except Exception as e:
-        print("⚠️ Error al conectar con la API:", e)
+        print("Error al conectar con la API:", e)
