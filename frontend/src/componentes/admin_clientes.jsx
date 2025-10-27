@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Fragment } from "react";
 import BotonVerPDF from "./boton_ver_pdf";
 import { API_URL } from "../api/config";
+import ToastMensaje from "./alertas";
 function AdminClientes() {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -33,7 +34,7 @@ function AdminClientes() {
   };
 
   const handleCrear = () => {
-    navigate("/admin/clientes/crear"); 
+    navigate("/admin/clientes/crear");
   };
 
   const handleEditar = (cliente) => {
@@ -41,29 +42,29 @@ function AdminClientes() {
   };
 
   const handleEliminar = async (clienteId) => {
+    if (!window.confirm("¿Estás seguro de eliminar este cliente?")) return;
 
-  if (!window.confirm("¿Estás seguro de eliminar este cliente?")) return;
+    try {
+      const response = await fetch(`${API_URL}/admin/clientes/${clienteId}`, {
+        method: "DELETE",
+      });
 
-  try {
-    const response = await fetch(`${API_URL}/admin/clientes/${clienteId}`, {
-      method: "DELETE",
-    });
+      if (!response.ok) {
+        const errorData = await response.json();
+        alert(`Error al eliminar: ${errorData.message || "Error desconocido"}`);
+        return;
+      }
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      alert(`Error al eliminar: ${errorData.message || "Error desconocido"}`);
-      return;
+      alert("Cliente eliminado exitosamente");
+
+      // 🔹 Actualiza la lista sin recargar
+      setClientes((prevClientes) =>
+        prevClientes.filter((c) => c.id !== clienteId)
+      );
+    } catch (error) {
+      console.error("Error al eliminar cliente:", error);
+      alert("Error de conexión con el servidor");
     }
-
-    alert("Cliente eliminado exitosamente");
-
-    // 🔹 Actualiza la lista sin recargar
-    setClientes((prevClientes) => prevClientes.filter((c) => c.id !== clienteId));
-
-  } catch (error) {
-    console.error("Error al eliminar cliente:", error);
-    alert("Error de conexión con el servidor");
-  }
   };
 
   return (

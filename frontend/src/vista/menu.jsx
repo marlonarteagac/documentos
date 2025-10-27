@@ -2,11 +2,12 @@ import { Link, useNavigate } from "react-router-dom";
 
 function Menu() {
   const navigate = useNavigate();
+  const rol = localStorage.getItem("rol"); // <- Obtenemos el rol almacenado
 
   const handleLogout = () => {
     const confirmLogout = window.confirm("¿Realmente quieres cerrar sesión?");
     if (confirmLogout) {
-      // Aquí puedes limpiar cualquier estado de sesión si más adelante lo agregas
+      localStorage.clear(); // Limpia sesión
       navigate("/"); // Redirige al login
     }
   };
@@ -17,18 +18,26 @@ function Menu() {
         <div className="collapse navbar-collapse">
           {/* Menú izquierdo */}
           <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-            <li className="nav-item">
-              <Link className="nav-link" to="/clientes">Clientes</Link>
-            </li>
-            <li className="nav-item">
-              <Link className="nav-link" to="/admin/clientes">Administrar</Link>
-            </li>
+            {/* Siempre visible */}
+            {/* Solo visible si es usuario */}
+            {rol === "usuario" && (
+              <li className="nav-item">
+                <Link className="nav-link" to="/clientes">Clientes</Link>
+              </li>
+            )}
+
+            {/* Solo visible si es admin */}
+            {rol === "admin" && (
+              <li className="nav-item">
+                <Link className="nav-link" to="/admin/clientes">Administrar</Link>
+              </li>
+            )}
           </ul>
 
           {/* Botón alineado a la derecha */}
           <ul className="navbar-nav ms-auto">
             <li className="nav-item">
-              <button className="btn btn-primary" onClick={handleLogout}>
+              <button className="btn btn-danger" onClick={handleLogout}>
                 Cerrar Sesión
               </button>
             </li>

@@ -1,9 +1,21 @@
+/* 8) Evitar que media query prefers-color-scheme fuerce el dark */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light !important;
+  }
+  html, body, #root {
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+  }
+}
+
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
+  color-scheme: light !important;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
 
@@ -23,6 +35,8 @@ a:hover {
 }
 
 body {
+
+  background-color: #ffffff !important;
   margin: 0;
   padding: 0;
   width: 100%;
@@ -34,7 +48,7 @@ h1 {
   font-size: 3.2em;
   line-height: 1.1;
 }
-tr{
+tr {
   text-align: center;
 }
 button {
@@ -59,12 +73,12 @@ button:focus-visible {
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
-    background-color: #ffffff;
+    background-color: #ffffff !important;
   }
   a:hover {
     color: #747bff;
   }
   button {
-    background-color: #f9f9f9;
+    background-color: #ffffff !important;
   }
 }

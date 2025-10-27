@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
-
+import { API_URL } from "../api/config";
 function Login() {
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
@@ -9,18 +9,37 @@ function Login() {
 
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // para evitar que el form recargue la página
+  setError("");
 
-    // Usuario y contraseña fijos
-    const USER = "0";
-    const PASS = "0";
+  try {
+    const response = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        usuario: usuario,
+        password: contrasena,
+      }),
+    });
 
-    if (usuario === USER && contrasena === PASS) {
-      navigate("/clientes"); // Redirige al módulo principal
+    const data = await response.json();
+
+    if (response.ok) {
+      localStorage.setItem("usuario", data.usuario);
+      localStorage.setItem("rol", data.rol);
+
+      navigate(data.rol === "admin" ? "/admin/clientes" : "/clientes");
     } else {
-      setError("Usuario o contraseña incorrectos");
+      setError(data.msg || "Credenciales incorrectas");
     }
+  } catch (error) {
+    console.error("Error en el login:", error);
+    setError("Error de conexión con el servidor");
+  }
+      
   };
 
   return (
@@ -53,7 +72,7 @@ function Login() {
             />
           </div>
 
-          <button className="btn btn-primary w-100" type="submit">
+          <button className="btn btn-danger w-100" type="submit">
             Entrar
           </button>
         </form>
