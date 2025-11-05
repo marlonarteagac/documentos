@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from controlador.controlador_documento import (
+from backend.controlador.controlador_documento import (
     obtener_documentos, 
     )
 

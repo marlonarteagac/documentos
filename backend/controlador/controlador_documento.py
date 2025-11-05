@@ -1,8 +1,7 @@
-from modelo import db
-from modelo.modelo_documento import Documento
-from modelo.modelo_cliente import Cliente
+from backend.modelo import db
+from backend.modelo.modelo_documento import Documento
+from backend.modelo.modelo_cliente import Cliente
 from datetime import datetime
-
 
 
 def obtener_documentos(cliente_id=None):
@@ -33,17 +32,6 @@ def crear_documento(cliente_id, data):
     )
     db.session.add(documento)
     db.session.commit()
-
-    # ---- Lógica de vencimiento ----
-   # hoy = datetime.now().date()
-    #dias_restantes = (documento.fecha_vigencia - hoy).days
-
-    #if dias_restantes <= 60:
-     #   mensaje = (
-      #      f"Hola {cliente.nombre}, tu documento '{documento.tipo}' "
-       #     f"vence en {dias_restantes} días (el {documento.fecha_vigencia})."
-        #)
-        #enviar_whatsapp(mensaje, cliente.telefono)
 
     return documento
 

@@ -1,8 +1,9 @@
 import { API_URL } from "./config";
 import { useNavigate } from "react-router-dom";
+import { fetchConToken } from "./token";
 
 export async function obtenerClientes() {
-  const response = await fetch(`${API_URL}/admin/clientes`);
+  const response = await fetchConToken("/admin/clientes");
   if (!response.ok) {
     throw new Error("Error al obtener los clientes");
   }
@@ -10,7 +11,7 @@ export async function obtenerClientes() {
 }
 
 export async function crearCliente(clienteData) {
-  const response = await fetch(`${API_URL}/admin/clientes/crear`, {
+  const response = await fetchConToken("admin/clientes/crear", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

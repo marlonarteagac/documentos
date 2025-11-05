@@ -1,27 +1,51 @@
 from functools import wraps
 from flask import request, jsonify
+from flask_jwt_extended import (
+    JWTManager, create_access_token, jwt_required,
+    get_jwt_identity, get_jwt, verify_jwt_in_request
+)
 
-# 🔑 Token fijo para pruebas
-ADMIN_TOKEN = "12345"
+jwt = JWTManager()  # ← se inicializa en app.py
 
-def validar_token(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        auth_header = request.headers.get("Authorization")
 
-        print("Authorization Header recibido:", auth_header)
+def crear_token(usuario_id, rol):
+    """
+    Crea un JWT con información de usuario y rol.
+    """
+    claims = {"rol": rol}
+    token = create_access_token(identity=str(
+        usuario_id), additional_claims=claims)
+    return token
 
-        if not auth_header:
-            return jsonify({"error": "Token requerido"}), 401
 
-        try:
-            scheme, token = auth_header.split()
-        except ValueError:
-            return jsonify({"error": "Formato inválido de token"}), 401
+def validar_token(fn):
+    """
+    Decorador genérico: protege rutas que requieran token válido.
+    Reemplaza el token fijo por un JWT real.
+    """
+    @wraps(fn)
+    @jwt_required()  # Verifica automáticamente firma y expiración
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return wrapper
 
-        if scheme.lower() != "bearer" or token != ADMIN_TOKEN:
-            return jsonify({"error": "Token inválido"}), 403
 
-        return f(*args, **kwargs)
+def roles_requeridos(*roles_permitidos):
+    """
+    Decorador que valida si el usuario tiene alguno de los roles permitidos.
+    También valida que el JWT sea válido.
+    """
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            # Verifica el token
+            verify_jwt_in_request()
+            claims = get_jwt()
+            rol_usuario = claims.get("rol")
 
-    return decorated
+            if rol_usuario not in roles_permitidos:
+                return jsonify({"msg": "No autorizado para este rol"}), 403
+
+            return fn(*args, **kwargs)
+        return wrapper
+    return decorator

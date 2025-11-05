@@ -1,4 +1,3 @@
-/* 8) Evitar que media query prefers-color-scheme fuerce el dark */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: light !important;
@@ -35,7 +34,6 @@ a:hover {
 }
 
 body {
-
   background-color: #ffffff !important;
   margin: 0;
   padding: 0;
@@ -77,8 +75,5 @@ button:focus-visible {
   }
   a:hover {
     color: #747bff;
-  }
-  button {
-    background-color: #ffffff !important;
   }
 }

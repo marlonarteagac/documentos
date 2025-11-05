@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from controlador.controlador_cliente import (
+from backend.autenticacion.aute_token import roles_requeridos
+from backend.controlador.controlador_cliente import (
     obtener_clientes,
     obtener_cliente,)
 
@@ -8,6 +9,7 @@ cliente_bp = Blueprint("cliente_bp", __name__)
 
 # obtener clientes
 @cliente_bp.route("/clientes", methods=["GET"])
+@roles_requeridos("admin","usuario")
 def get_clientes():
     clientes = obtener_clientes()
     return jsonify([c.to_dict() for c in clientes])

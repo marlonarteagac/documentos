@@ -11,39 +11,38 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault(); // para evitar que el form recargue la página
-  setError("");
+    setError("");
 
-  try {
-    const response = await fetch(`${API_URL}/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        usuario: usuario,
-        password: contrasena,
-      }),
-    });
+    try {
+      const response = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          usuario: usuario,
+          password: contrasena,
+        }),
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (response.ok) {
-      localStorage.setItem("usuario", data.usuario);
-      localStorage.setItem("rol", data.rol);
-
-      navigate(data.rol === "admin" ? "/admin/clientes" : "/clientes");
-    } else {
-      setError(data.msg || "Credenciales incorrectas");
+      if (response.ok) {
+        localStorage.setItem("usuario", data.usuario);
+        localStorage.setItem("rol", data.rol);
+        localStorage.setItem("token", data.access_token);
+        navigate(data.rol === "admin" ? "/admin/clientes" : "/clientes");
+      } else {
+        setError(data.msg || "Credenciales incorrectas");
+      }
+    } catch (error) {
+      console.error("Error en el login:", error);
+      setError("Error de conexión con el servidor");
     }
-  } catch (error) {
-    console.error("Error en el login:", error);
-    setError("Error de conexión con el servidor");
-  }
-      
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
+    <div className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center">
       <div className="card p-4 shadow" style={{ width: "350px" }}>
         <h4 className="text-center mb-3">Iniciar Sesión</h4>
 

@@ -1,12 +1,13 @@
 from datetime import datetime
 from flask import jsonify, Blueprint
-from servicios.notificacion_whatsapp import enviar_whatsapp
-from modelo import Documento
-
+from backend.servicios.notificacion_whatsapp import enviar_whatsapp
+from backend.modelo import Documento
+from backend.autenticacion.aute_token import roles_requeridos
 revisar_documentos_bp = Blueprint("revisar_documento", __name__)
 
 
 @revisar_documentos_bp.route("/revisar/documento", methods=["GET"])
+@roles_requeridos("admin")
 def revisar_documento():
     documentos = Documento.query.all()
     hoy = datetime.now().date()

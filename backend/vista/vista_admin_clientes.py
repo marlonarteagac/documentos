@@ -1,22 +1,27 @@
 from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from werkzeug.utils import secure_filename
 import os
-from autenticacion.aute_token import validar_token
-from controlador.controlador_documento import crear_documento, actualizar_documento
-from controlador.controlador_cliente import (
+from backend.autenticacion.aute_token import validar_token, roles_requeridos
+from backend.controlador.controlador_documento import crear_documento, actualizar_documento
+from backend.controlador.controlador_cliente import (
     crear_cliente_con_documento,
     obtener_clientes,
     obtener_cliente,
     crear_cliente,
     actualizar_cliente,
     eliminar_cliente)
+from backend.modelo.modelo_documento import Documento
+from backend.modelo import db
+from datetime import datetime
 
-#creamos el blueprint para administracion de los usuarios
+# creamos el blueprint para administracion de los usuarios
 admin_clientes_bp = Blueprint("admin_clientes_bp", __name__)
 
-#ruta para ver los clientes existentes
+# ruta para ver los clientes existentes
+
+
 @admin_clientes_bp.route("/admin/clientes", methods=["GET"])
-#@validar_token
+@roles_requeridos("admin")
 def get_clientes():
     clientes = obtener_clientes()
     return jsonify([c.to_dict() for c in clientes])
@@ -30,7 +35,9 @@ def get_cliente(id):
         return jsonify({"error": "Cliente no encontrado"}), 404
     return jsonify(c.to_dict())
 
-#ruta para agregar un cliente
+# ruta para agregar un cliente
+
+
 @admin_clientes_bp.route("/admin/clientes", methods=["POST"])
 def post_cliente():
     data = request.get_json()
@@ -51,25 +58,53 @@ def post_cliente():
 
 # Ruta para actualizar/editar los campos de un cliente
 
+
 @admin_clientes_bp.route("/admin/clientes/<int:id>", methods=["PUT"])
 def put_cliente(id):
-    data = request.get_json()
 
+    data = request.get_json()
     if not data:
         return jsonify({"error": "Datos JSON requeridos"}), 400
 
     try:
-        # 1. Primero actualiza los campos del cliente
+        # Actualiza los campos del cliente
         cliente_actualizado = actualizar_cliente(id, data)
-
         if not cliente_actualizado:
             return jsonify({"error": "Cliente no encontrado"}), 404
 
-        # 2. Luego procesa los DOCUMENTOS
+        # Procesa los documentos
         if "documentos" in data:
-            documentos = data["documentos"]
+            documentos_nuevos = data["documentos"]
 
-            actualizar_documento(id, documentos)
+            documentos_actuales = Documento.query.filter_by(cliente_id=id).all()
+            ids_enviados = {doc.get("id") for doc in documentos_nuevos if doc.get("id")}
+
+            # 🔹 Eliminar documentos que ya no están en la lista
+            for doc_bd in documentos_actuales:
+                if doc_bd.id not in ids_enviados:
+                    db.session.delete(doc_bd)
+
+            # 🔹 Crear o actualizar documentos
+            for doc in documentos_nuevos:
+                # Convertir fechas string → datetime.date
+                for campo in ["fecha_expedicion", "fecha_vigencia"]:
+                    if doc.get(campo) and isinstance(doc[campo], str):
+                        try:
+                            doc[campo] = datetime.strptime(doc[campo], "%Y-%m-%d").date()
+                        except ValueError:
+                            doc[campo] = None
+
+                if doc.get("id"):
+                    doc_bd = Documento.query.get(doc["id"])
+                    if doc_bd:
+                        for campo, valor in doc.items():
+                            if hasattr(doc_bd, campo):
+                                setattr(doc_bd, campo, valor)
+                else:
+                    nuevo_doc = Documento(cliente_id=id, **doc)
+                    db.session.add(nuevo_doc)
+
+            db.session.commit()
 
         return jsonify({
             "message": "Cliente y documentos actualizados correctamente",
@@ -77,11 +112,11 @@ def put_cliente(id):
         }), 200
 
     except Exception as e:
+        db.session.rollback()
         return jsonify({"error": str(e)}), 400
 
-
-#Ruta para eliminar un registro de la tabla clientes, actualmente por id, 
-#buscar por cedula(unico) y eliminar ese id asociado a la cedula
+# Ruta para eliminar un registro de la tabla clientes, actualmente por id,
+# buscar por cedula(unico) y eliminar ese id asociado a la cedula
 @admin_clientes_bp.route("/admin/clientes/<int:id>", methods=["DELETE"])
 def delete_cliente(id):
     """
@@ -101,6 +136,8 @@ def delete_cliente(id):
     ), 200
 
 # Ruta para subir un archivo PDF
+
+
 @admin_clientes_bp.route("/admin/clientes/subir_pdf", methods=["POST"])
 def subir_pdf():
     if "archivo" not in request.files:
@@ -130,7 +167,7 @@ def subir_pdf():
     }), 200
 
 
-# Ruta para servir archivos PDF 
+# Ruta para servir archivos PDF
 @admin_clientes_bp.route('/admin/cargas/<nombre_archivo>')
 def servir_pdf(nombre_archivo):
     carpeta = current_app.config['CARGA_DOCUMENTOS']

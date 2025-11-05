@@ -1,15 +1,19 @@
 import { Link, useNavigate } from "react-router-dom";
+import * as alertas from "../api/alertas";
 
 function Menu() {
   const navigate = useNavigate();
   const rol = localStorage.getItem("rol"); // <- Obtenemos el rol almacenado
 
-  const handleLogout = () => {
-    const confirmLogout = window.confirm("¿Realmente quieres cerrar sesión?");
-    if (confirmLogout) {
+  //boton cerrar sesión con alertas personalizada
+  const handleLogout = async ()  => {
+    const confirmLogout = await alertas.confirmarAccion(
+      "¿Realmente quieres cerrar sesión?"
+    );
+    if (!confirmLogout) return;
       localStorage.clear(); // Limpia sesión
       navigate("/"); // Redirige al login
-    }
+    
   };
 
   return (
@@ -22,14 +26,18 @@ function Menu() {
             {/* Solo visible si es usuario */}
             {rol === "usuario" && (
               <li className="nav-item">
-                <Link className="nav-link" to="/clientes">Clientes</Link>
+                <Link className="nav-link" to="/clientes">
+                  Clientes
+                </Link>
               </li>
             )}
 
             {/* Solo visible si es admin */}
             {rol === "admin" && (
               <li className="nav-item">
-                <Link className="nav-link" to="/admin/clientes">Administrar</Link>
+                <Link className="nav-link" to="/admin/clientes">
+                  Administrar
+                </Link>
               </li>
             )}
           </ul>

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { API_URL } from "../api/config";
 import { useParams, useNavigate } from "react-router-dom";
-import ToastMensaje from "./alertas"
+import * as alertas from "../api/alertas";
+
 function FormularioCrearCliente() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -13,8 +14,8 @@ function FormularioCrearCliente() {
     apellido: "",
     correo: "",
     telefono: "",
-    cargo: "",
-    area: "",
+    cargo: "", // cargo_id
+    area: "", // area_id
   });
 
   const [documentos, setDocumentos] = useState([
@@ -28,13 +29,34 @@ function FormularioCrearCliente() {
     },
   ]);
 
-  //si existe id, cargamos los datos del cliente
+  const [areas, setAreas] = useState([]);
+  const [cargos, setCargos] = useState([]);
+
+  // ✅ Cargar Áreas al montar
   useEffect(() => {
-    if (!id) return; // modo creación
+    const fetchAreas = async () => {
+      try {
+        const res = await fetch(`${API_URL}/areas`);
+        if (!res.ok) throw new Error("No se pudo cargar áreas");
+        const data = await res.json();
+        setAreas(data);
+      } catch (err) {
+        console.error(err);
+        alertas.mostrarError("No se pudieron cargar las áreas");
+      }
+    };
+
+    fetchAreas();
+  }, []);
+
+  // ✅ Cargar datos del cliente al editar
+  useEffect(() => {
+    if (!id) return;
 
     const fetchCliente = async () => {
       try {
         const res = await fetch(`${API_URL}/admin/clientes/${id}`);
+        if (!res.ok) throw new Error("No se pudo cargar cliente");
         const data = await res.json();
 
         setCliente({
@@ -43,52 +65,65 @@ function FormularioCrearCliente() {
           apellido: data.apellido || "",
           correo: data.correo || "",
           telefono: data.telefono || "",
-          cargo: data.cargo || "",
-          area: data.area || "",
+          cargo: data.cargo_id || "",
+          area: data.area_id || "",
         });
 
-        setDocumentos(
-          data.documentos && data.documentos.length > 0 ? data.documentos : []
-        );
+        setDocumentos(data.documentos || []);
+
+        if (data.area_id) {
+          await cargarCargos(data.area_id, data.cargo_id);
+        }
+
       } catch (err) {
-        console.error("Error al cargar cliente:", err);
-        alert("No se pudieron cargar los datos del cliente");
+        console.error(err);
+        alertas.mostrarError("No se pudieron cargar los datos del cliente");
       }
     };
 
     fetchCliente();
   }, [id]);
 
-  // 🔹 Estado para controlar el toast-alertas sin alert
-  const [toast, setToast] = useState({
-    show: false,
-    mensaje: "",
-    tipo: "success", // success | error
-  });
-
-  const mostrarToast = (mensaje, tipo = "success") => {
-    setToast({ show: true, mensaje, tipo });
-  };
-
-  // 🔹 Manejo de cambios en cliente
+  // ✅ Si cambia el área, cargar cargos de esa área
   const handleClienteChange = (e) => {
-    setCliente({ ...cliente, [e.target.name]: e.target.value });
-    
+    const { name, value } = e.target;
+    setCliente((prev) => ({ ...prev, [name]: value }));
+
+    if (name === "area") {
+      cargarCargos(value);
+      setCliente((prev) => ({ ...prev, cargo: "" }));
+    }
   };
 
-  // 🔹 Manejo de cambios en documentos
+  // ✅ Cargar cargos filtrados por Área
+  const cargarCargos = async (area_id, cargoToSelect = null) => {
+    if (!area_id) {
+      setCargos([]);
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}/cargos/area/${area_id}`);
+      if (!res.ok) throw new Error("No se pudieron cargar los cargos");
+      const data = await res.json();
+      setCargos(data);
+
+      if (cargoToSelect) {
+        setCliente((prev) => ({ ...prev, cargo: cargoToSelect }));
+      } else {
+        setCliente((prev) => ({ ...prev, cargo: "" }));
+      }
+
+    } catch (err) {
+      console.error(err);
+      alertas.mostrarError("No se pudieron cargar los cargos");
+    }
+  };
+
+  // ✅ Manejo de documentos
   const handleDocumentoChange = (index, e) => {
     const nuevosDocs = [...documentos];
     nuevosDocs[index][e.target.name] = e.target.value;
     setDocumentos(nuevosDocs);
-  };
-  const handleCancelar = () => {
-    const confirmar = window.confirm(
-      "¿Seguro que deseas cancelar? Los cambios no se guardarán."
-    );
-    if (confirmar) {
-      navigate("/admin/clientes");
-    }
   };
 
   const agregarDocumento = () => {
@@ -105,7 +140,10 @@ function FormularioCrearCliente() {
     ]);
   };
 
-  const eliminarDocumento = (index) => {
+  const eliminarDocumento = async (index) => {
+    const confirmar = await alertas.confirmarAccion("¿Eliminar este documento?");
+    if (!confirmar) return;
+
     const nuevosDocs = documentos.filter((_, i) => i !== index);
     setDocumentos(nuevosDocs);
   };
@@ -129,47 +167,50 @@ function FormularioCrearCliente() {
         const nuevosDocs = [...documentos];
         nuevosDocs[index].archivo_pdf = data.archivo_pdf;
         setDocumentos(nuevosDocs);
-        mostrarToast("Documento PDF subido correctamente", "success");
-      } else {
-        alert("No se pudo guardar el archivo");
+        alertas.mostrarExito("PDF subido correctamente");
       }
     } catch (err) {
-      console.error("Error al subir archivo:", err);
-      alert("Error al subir el archivo");
+      alertas.mostrarError("Error al subir archivo");
     }
   };
 
-  // 🔹 Guardar o actualizar cliente
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     const payload = { ...cliente, documentos };
-    console.log("Payload enviado:", JSON.stringify(payload, null, 2));
+    console.log("Payload enviado:", payload);
 
     try {
       const method = id ? "PUT" : "POST";
-      const url = id
-        ? `${API_URL}/admin/clientes/${id}`
-        : `${API_URL}/admin/clientes`;
-
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch(
+        id ? `${API_URL}/admin/clientes/${id}` : `${API_URL}/admin/clientes`,
+        {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok) {
-        alert(`Error: ${data.message || "No se pudo guardar el cliente"}`);
+        alertas.mostrarError(`Error: ${data.message}`);
         return;
       }
 
-      alert(id ? "Cliente actualizado con éxito" : "Cliente creado con éxito");
-      navigate("/admin/clientes")
-      
+      alertas.mostrarExito(id ? "Cliente actualizado" : "Cliente creado");
+      navigate("/admin/clientes");
+
     } catch (err) {
       console.error(err);
-      alert(" Error al guardar cliente");
+      alertas.mostrarError("Error al guardar cliente");
+    }
+  };
+
+  const handleCancelar = async () => {
+    const confirmar = await alertas.confirmarAccion("¿Cancelar sin guardar?");
+    if (confirmar) {
+      navigate("/admin/clientes");
     }
   };
 
@@ -178,92 +219,59 @@ function FormularioCrearCliente() {
       <h2 className="mb-4">{id ? "Editar Cliente" : "Registrar Cliente"}</h2>
       <form onSubmit={handleSubmit}>
         <div className="row g-3">
+          
+          {/* Campos básicos */}
           <div className="col-md-6">
             <label className="form-label">Cédula</label>
-            <input
-              type="text"
-              className="form-control"
-              name="cedula"
-              value={cliente.cedula}
-              onChange={handleClienteChange}
-              required
-            />
+            <input type="text" className="form-control" name="cedula"
+              value={cliente.cedula} onChange={handleClienteChange} required />
           </div>
 
           <div className="col-md-6">
             <label className="form-label">Nombre</label>
-            <input
-              type="text"
-              className="form-control"
-              name="nombre"
-              value={cliente.nombre}
-              onChange={handleClienteChange}
-              required
-            />
+            <input type="text" className="form-control" name="nombre"
+              value={cliente.nombre} onChange={handleClienteChange} required />
           </div>
 
           <div className="col-md-6">
             <label className="form-label">Apellido</label>
-            <input
-              type="text"
-              className="form-control"
-              name="apellido"
-              value={cliente.apellido}
-              onChange={handleClienteChange}
-              required
-            />
+            <input type="text" className="form-control" name="apellido"
+              value={cliente.apellido} onChange={handleClienteChange} required />
           </div>
 
           <div className="col-md-6">
             <label className="form-label">Correo</label>
-            <input
-              type="email"
-              className="form-control"
-              name="correo"
-              value={cliente.correo}
-              onChange={handleClienteChange}
-              required
-            />
+            <input type="email" className="form-control" name="correo"
+              value={cliente.correo} onChange={handleClienteChange} required />
           </div>
 
           <div className="col-md-6">
             <label className="form-label">Teléfono</label>
-            <input
-              type="text"
-              className="form-control"
-              name="telefono"
-              value={cliente.telefono}
-              onChange={handleClienteChange}
-            />
+            <input type="text" className="form-control" name="telefono"
+              value={cliente.telefono} onChange={handleClienteChange} />
           </div>
 
-          <div className="col-md-6">
-            <label className="form-label">Cargo</label>
-            <input
-              type="text"
-              className="form-control"
-              name="cargo"
-              value={cliente.cargo}
-              onChange={handleClienteChange}
-            />
-          </div>
-
+          {/* ✅ Área */}
           <div className="col-md-6">
             <label className="form-label">Área</label>
-            <select
-              type="text"
-              className="form-control"
-              name="area"
-              value={cliente.area}
-              onChange={handleClienteChange}
-            >
+            <select className="form-control" name="area"
+              value={cliente.area} onChange={handleClienteChange} required>
               <option value="">Seleccione área</option>
-              <option value="Gerencia General">Gerencia General</option>
-              <option value="Administrativa">Administrativa</option>
-              <option value="Comercial">Comercial</option>
-              <option value="Planeacion y contruccion">
-                Planeacion y contrucción
-              </option>
+              {areas.map((a) => (
+                <option key={a.id} value={a.id}>{a.nombre}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* ✅ Cargo filtrado */}
+          <div className="col-md-6">
+            <label className="form-label">Cargo</label>
+            <select className="form-control" name="cargo"
+              value={cliente.cargo} onChange={handleClienteChange} required>
+              <option value="">Seleccione cargo</option>
+              {cargos.map((c) => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -273,105 +281,67 @@ function FormularioCrearCliente() {
 
         {documentos.map((doc, index) => (
           <div key={index} className="border p-3 mb-3 rounded">
+
+            {/* Campos Documento */}
             <div className="row g-3">
               <div className="col-md-6">
                 <label className="form-label">Tipo</label>
-                <select
-                  type="text"
-                  className="form-control"
-                  name="tipo"
-                  value={doc.tipo}
-                  onChange={(e) => handleDocumentoChange(index, e)}
-                >
-                  <option value="">Seleccione un tipo </option>
+                <select className="form-control" name="tipo"
+                  value={doc.tipo} onChange={(e) => handleDocumentoChange(index, e)}>
+                  <option value="">Seleccione un tipo</option>
                   <option value="Soat">Soat</option>
                   <option value="Tecnomecanica">Tecnomecanica</option>
-                  <option value="Licencia Conduccion">
-                    Licencia conducción
-                  </option>
+                  <option value="Licencia Conduccion">Licencia Conducción</option>
                 </select>
               </div>
+
               <div className="col-md-6">
                 <label className="form-label">Número</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  name="numero"
-                  value={doc.numero}
-                  onChange={(e) => handleDocumentoChange(index, e)}
-                />
+                <input type="text" className="form-control" name="numero"
+                  value={doc.numero} onChange={(e) => handleDocumentoChange(index, e)} />
               </div>
 
               <div className="col-md-6">
                 <label className="form-label">Entidad</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  name="entidad"
-                  value={doc.entidad}
-                  onChange={(e) => handleDocumentoChange(index, e)}
-                />
+                <input type="text" className="form-control" name="entidad"
+                  value={doc.entidad} onChange={(e) => handleDocumentoChange(index, e)} />
               </div>
 
               <div className="col-md-6">
                 <label className="form-label">Categoría</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  name="categoria"
-                  value={doc.categoria}
-                  onChange={(e) => handleDocumentoChange(index, e)}
-                />
+                <input type="text" className="form-control" name="categoria"
+                  value={doc.categoria} onChange={(e) => handleDocumentoChange(index, e)} />
               </div>
 
               <div className="col-md-6">
                 <label className="form-label">Fecha Expedición</label>
-                <input
-                  type="date"
-                  className="form-control"
-                  name="fecha_expedicion"
-                  value={doc.fecha_expedicion}
-                  onChange={(e) => handleDocumentoChange(index, e)}
-                />
+                <input type="date" className="form-control" name="fecha_expedicion"
+                  value={doc.fecha_expedicion} onChange={(e) => handleDocumentoChange(index, e)} />
               </div>
 
               <div className="col-md-6">
                 <label className="form-label">Fecha Vigencia</label>
-                <input
-                  type="date"
-                  className="form-control"
-                  name="fecha_vigencia"
-                  value={doc.fecha_vigencia}
-                  onChange={(e) => handleDocumentoChange(index, e)}
-                />
+                <input type="date" className="form-control" name="fecha_vigencia"
+                  value={doc.fecha_vigencia} onChange={(e) => handleDocumentoChange(index, e)} />
               </div>
 
               <div className="col-md-12">
                 <label className="form-label">Archivo PDF</label>
-                <input
-                  type="file"
-                  accept="application/pdf"
+                <input type="file" accept="application/pdf"
                   className="form-control"
-                  onChange={(e) => handleArchivoChange(index, e)}
-                />
+                  onChange={(e) => handleArchivoChange(index, e)} />
               </div>
             </div>
 
-            <button
-              type="button"
-              className="btn btn-danger mt-3"
-              onClick={() => eliminarDocumento(index)}
-            >
+            <button type="button" className="btn btn-danger mt-3"
+              onClick={() => eliminarDocumento(index)}>
               Eliminar Documento
             </button>
           </div>
         ))}
 
-        <button
-          type="button"
-          className="btn btn-secondary mb-3"
-          onClick={agregarDocumento}
-        >
+        <button type="button" className="btn btn-secondary mb-3"
+          onClick={agregarDocumento}>
           Agregar Documento
         </button>
 
@@ -379,22 +349,13 @@ function FormularioCrearCliente() {
           <button type="submit" className="btn btn-primary">
             {id ? "Actualizar Cliente" : "Guardar Cliente"}
           </button>
-
-          <button
-            type="button"
-            className="btn btn-danger ms-3"
-            onClick={handleCancelar}
-          >
+          <button type="button" className="btn btn-danger ms-3"
+            onClick={handleCancelar}>
             Cancelar
           </button>
         </div>
+
       </form>
-      <ToastMensaje
-        show={toast.show}
-        onClose={() => setToast({ ...toast, show: false })}
-        mensaje={toast.mensaje}
-        tipo={toast.tipo}
-      />
     </div>
   );
 }

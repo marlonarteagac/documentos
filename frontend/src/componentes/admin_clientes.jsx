@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Fragment } from "react";
 import BotonVerPDF from "./boton_ver_pdf";
 import { API_URL } from "../api/config";
-import ToastMensaje from "./alertas";
+import * as alertas from "../api/alertas"
 function AdminClientes() {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -42,7 +42,7 @@ function AdminClientes() {
   };
 
   const handleEliminar = async (clienteId) => {
-    if (!window.confirm("¿Estás seguro de eliminar este cliente?")) return;
+    if (! await alertas.confirmarAccion("¿Estás seguro de eliminar este cliente?")) return;
 
     try {
       const response = await fetch(`${API_URL}/admin/clientes/${clienteId}`, {
@@ -55,7 +55,7 @@ function AdminClientes() {
         return;
       }
 
-      alert("Cliente eliminado exitosamente");
+      alertas.mostrarExito("Cliente eliminado exitosamente");
 
       // 🔹 Actualiza la lista sin recargar
       setClientes((prevClientes) =>

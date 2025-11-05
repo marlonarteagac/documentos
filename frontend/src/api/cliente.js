@@ -1,9 +1,17 @@
-import { API_URL } from "./config";
+
+import { fetchConToken } from "./token";
 
 export async function obtenerClientes() {
-  const response = await fetch(`${API_URL}/clientes`);
-  if (!response.ok) {
-    throw new Error("Error al obtener clientes");
+  try {
+    const response = await fetchConToken("/clientes");
+    if (!response.ok) {
+      throw new Error("Error al obtener clientes");
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Error:", error);
+    throw error;
   }
-  return await response.json();
 }
+
