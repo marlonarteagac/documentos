@@ -12,7 +12,7 @@ class Documento(db.Model):
     fecha_expedicion = db.Column(db.Date)
     fecha_vigencia = db.Column(db.Date)
     archivo_pdf = db.Column(db.String(255))
-    
+
     # ForeignKey -
     cliente_id = db.Column(db.Integer, db.ForeignKey(
         'clientes.id'), nullable=False)
@@ -24,8 +24,8 @@ class Documento(db.Model):
             "numero": self.numero,
             "entidad": self.entidad,
             "categoria": self.categoria,
-            "fecha_expedicion": self.fecha_expedicion.strftime("%Y-%m-%d"),
-            "fecha_vigencia": self.fecha_vigencia.strftime("%Y-%m-%d"),
+            "fecha_expedicion": self.fecha_expedicion.strftime("%Y-%m-%d") if self.fecha_expedicion else None,
+            "fecha_vigencia": self.fecha_vigencia.strftime("%Y-%m-%d") if self.fecha_vigencia else None,
             "cliente_id": self.cliente_id,
             "archivo_pdf": self.archivo_pdf
         }

@@ -26,7 +26,7 @@ function BotonYVisorPDF({ archivo_pdf }) {
     <>
       <button
         type="button"
-        className="btn btn-outline-primary btn-sm"
+        className="btn btn-primary btn-sm"
         onClick={handleVerPDF}
       >
         Ver documento
@@ -40,7 +40,7 @@ function BotonYVisorPDF({ archivo_pdf }) {
         backdrop="static"
       >
         <Modal.Header closeButton>
-          <Modal.Title>📄 Visualizador de Documento PDF</Modal.Title>
+          <Modal.Title></Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ height: "80vh" }}>
           {pdfUrl ? (
@@ -60,7 +60,7 @@ function BotonYVisorPDF({ archivo_pdf }) {
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleCerrar}>
+          <Button variant="btn btn-success btn-sm" onClick={handleCerrar}>
             Cerrar
           </Button>
         </Modal.Footer>

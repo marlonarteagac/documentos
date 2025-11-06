@@ -124,6 +124,17 @@ function FormularioCrearCliente() {
     const nuevosDocs = [...documentos];
     nuevosDocs[index][e.target.name] = e.target.value;
     setDocumentos(nuevosDocs);
+
+  //verificar que los documentos tengan correcta la fecha y vigencia
+  //no sea menor que expedición
+    if (e.target.name === "fecha_vigencia" || e.target.name === "fecha_expedicion") {
+  const exp = nuevosDocs[index].fecha_expedicion;
+  const vig = nuevosDocs[index].fecha_vigencia;
+
+  if (exp && vig && new Date(vig) < new Date(exp)) {
+    alertas.mostrarError("La vigencia no puede ser menor que la expedición");
+  }
+}
   };
 
   const agregarDocumento = () => {
@@ -177,6 +188,24 @@ function FormularioCrearCliente() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // //verificar que los documentos tengan correcta la fecha y vigencia
+  //no sea menor que expedición
+  for (let i = 0; i < documentos.length; i++) {
+    const doc = documentos[i];
+
+    if (doc.fecha_expedicion && doc.fecha_vigencia) {
+      const exp = new Date(doc.fecha_expedicion);
+      const vig = new Date(doc.fecha_vigencia);
+
+      if (vig < exp) {
+        alertas.mostrarError(
+          `Error en el documento #${i + 1}: La fecha de vigencia no puede ser menor a la fecha de expedición`
+
+        );
+        return; //no enviar nada al backend
+      }
+    }
+  }
     const payload = { ...cliente, documentos };
     console.log("Payload enviado:", payload);
 

@@ -1,42 +1,153 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+/* ====== Global Styles - Veolia Theme ====== */
+
+:root {
+  --veolia-red: #e60000;
+  --veolia-red-dark: #b50000;
+
+  --mid-gray: #d0d0d0;
+  --radius: 10px;
+  --transition: 0.25s ease;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", "Roboto", sans-serif;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+body {
+  background: linear-gradient(145deg, #ffffff, #e1e1e1, #d2d2d2);
+  color: #1d1d1b;
+  min-height: 100vh;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+/* ====== BOTONES (pastel → brillante en hover) ====== */
+
+button,
+.btn {
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: var(--transition);
+  color: #fff !important;
 }
 
-.card {
-  padding: 2em;
+/* Crear - Verde */
+.btn-success {
+  background-color: #3c8d55 !important;
+}
+.btn-success:hover {
+  background-color: #00c45a !important;
 }
 
-.read-the-docs {
-  color: #888;
+/* Editar - Naranja */
+.btn-warning {
+  background-color: #d88a3c !important;
+  border-color: #c77a2f !important;
 }
+.btn-warning:hover {
+  background-color: #ff9d28 !important;
+  border-color: #ff8f00 !important;
+}
+
+/* Documento - Azul */
+.btn-primary {
+  background-color: #4a7dbb !important;
+}
+.btn-primary:hover {
+  background-color: #007bff !important;
+}
+
+/* Eliminar - Rojo */
+.btn-danger {
+  background-color: #b54a4a !important;
+}
+.btn-danger:hover {
+  background-color: #e53935 !important;
+}
+
+/* Cancelar - Gris */
+.btn-secondary,
+.btn-cancel {
+  background-color: #7b868c !important;
+}
+.btn-secondary:hover,
+.btn-cancel:hover {
+  background-color: #6c757d !important;
+}
+
+/* Estado deshabilitado */
+button:disabled,
+.btn:disabled {
+  background-color: var(--mid-gray) !important;
+  cursor: not-allowed;
+}
+
+/* Animación universal de hover */
+button:hover,
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ====== TABLES ====== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+thead {
+  background-color: var(--veolia-red);
+  color: white;
+  text-transform: uppercase;
+}
+tbody tr:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Acciones en tabla */
+.table-actions .btn {
+  margin-right: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  background-color: #202326;
+  padding: 14px 24px;
+  color: white;
+}
+
+/* ===== LOGIN ===== */
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.login-box {
+  width: 430px;
+  background: white;
+  border-radius: 20px;
+  padding: 45px 40px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  animation: fadeIn 0.6s ease-in-out;
+}
+.login-logo {
+  width: 160px;
+  display: block;
+  margin: 0 auto 25px auto;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+

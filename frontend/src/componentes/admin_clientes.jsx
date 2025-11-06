@@ -4,14 +4,15 @@ import { useNavigate } from "react-router-dom";
 import { Fragment } from "react";
 import BotonVerPDF from "./boton_ver_pdf";
 import { API_URL } from "../api/config";
-import * as alertas from "../api/alertas"
+import * as alertas from "../api/alertas";
+
 function AdminClientes() {
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [clienteActivo, setClienteActivo] = useState(null);
 
-  const navigate = useNavigate(); //
+  const navigate = useNavigate();
 
   useEffect(() => {
     obtenerClientes()
@@ -57,7 +58,6 @@ function AdminClientes() {
 
       alertas.mostrarExito("Cliente eliminado exitosamente");
 
-      // 🔹 Actualiza la lista sin recargar
       setClientes((prevClientes) =>
         prevClientes.filter((c) => c.id !== clienteId)
       );
@@ -76,7 +76,7 @@ function AdminClientes() {
         </button>
       </div>
 
-      <table className="table table-hover table-bordered align-middle">
+      <table className="table table-bordered align-middle">
         <thead className="table-dark">
           <tr>
             <th>Nombre</th>
@@ -92,9 +92,7 @@ function AdminClientes() {
           {clientes.map((cliente) => (
             <Fragment key={cliente.id}>
               <tr>
-                <td>
-                  {cliente.nombre} {cliente.apellido}
-                </td>
+                <td>{cliente.nombre} {cliente.apellido}</td>
                 <td>{cliente.cargo}</td>
                 <td>{cliente.area}</td>
                 <td>{cliente.correo}</td>
@@ -102,11 +100,10 @@ function AdminClientes() {
 
                 <td>
                   <button
-                    className="btn btn-sm btn-outline-primary"
+                    className="btn btn-sm btn-primary"
                     onClick={() => toggleDocumentos(cliente.id)}
                   >
-                    {clienteActivo === cliente.id ? "Ocultar" : "Ver"}{" "}
-                    Documentos
+                    {clienteActivo === cliente.id ? "Ocultar" : "Ver"} Documentos
                   </button>
                 </td>
 
@@ -130,8 +127,8 @@ function AdminClientes() {
                 <tr>
                   <td colSpan="7">
                     {cliente.documentos.length > 0 ? (
-                      <table className="table table-sm table-striped mb-0">
-                        <thead>
+                      <table className="table table-bordered align-middle mt-3">
+                        <thead className="table-dark">
                           <tr>
                             <th>Tipo</th>
                             <th>Número</th>

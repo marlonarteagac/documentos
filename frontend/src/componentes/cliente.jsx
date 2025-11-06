@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { obtenerClientes } from "../api/cliente";
 import BotonVerPDF from "./boton_ver_pdf";
-
 
 function Clientes() {
   const [clientes, setClientes] = useState([]);
@@ -31,9 +30,10 @@ function Clientes() {
 
   return (
     <div className="container mt-4">
-      <h2 className="mb-4">Lista de Clientes</h2>
-      <table className="table table-hover table-bordered align-middle">
-        <thead className="table-dark">
+      <h2 className="mb-4 fw-bold">Lista de Clientes</h2>
+
+      <table className="table table-bordered align-middle shadow-sm">
+        <thead className="table-dark text-center">
           <tr>
             <th>Nombre</th>
             <th>Cargo</th>
@@ -43,18 +43,20 @@ function Clientes() {
             <th>Documentos</th>
           </tr>
         </thead>
+
         <tbody>
           {clientes.map((cliente) => (
-            <>
-              <tr key={cliente.id}>
+            <Fragment key={cliente.id}>
+              <tr>
                 <td>{cliente.nombre} {cliente.apellido}</td>
                 <td>{cliente.cargo}</td>
                 <td>{cliente.area}</td>
                 <td>{cliente.correo}</td>
                 <td>{cliente.telefono}</td>
-                <td>
+
+                <td className="text-center">
                   <button
-                    className="btn btn-sm btn-outline-primary"
+                    className="btn btn-sm btn-primary"
                     onClick={() => toggleDocumentos(cliente.id)}
                   >
                     {clienteActivo === cliente.id ? "Ocultar" : "Ver"} Documentos
@@ -63,16 +65,16 @@ function Clientes() {
               </tr>
 
               {clienteActivo === cliente.id && (
-                <tr>
+                <tr className="bg-light">
                   <td colSpan="6">
-                    {cliente.documentos.length > 0 ? (
-                      <table className="table table-sm table-striped mb-0">
-                        <thead>
+                    {cliente.documentos && cliente.documentos.length > 0 ? (
+                      <table className="table table-bordered align-middle mt-3">
+                        <thead className="table-dark">
                           <tr>
                             <th>Tipo</th>
                             <th>Número</th>
                             <th>Entidad</th>
-                             <th>Expedición</th>
+                            <th>Expedición</th>
                             <th>Vigencia</th>
                             <th>Documento</th>
                           </tr>
@@ -85,20 +87,29 @@ function Clientes() {
                               <td>{doc.entidad}</td>
                               <td>{doc.fecha_expedicion}</td>
                               <td>{doc.fecha_vigencia}</td>
-                               <td>
-                                <BotonVerPDF archivo_pdf={doc.archivo_pdf} />
+                              <td className="text-center">
+                                {doc.archivo_pdf ? (
+                                  <BotonVerPDF
+                                    archivo_pdf={doc.archivo_pdf}
+                                    clienteId={cliente.id}
+                                  />
+                                ) : (
+                                  <span className="text-muted">Sin PDF</span>
+                                )}
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     ) : (
-                      <p className="text-muted m-0">Sin documentos registrados</p>
+                      <p className="text-muted m-0 text-center">
+                        Sin documentos registrados
+                      </p>
                     )}
                   </td>
                 </tr>
               )}
-            </>
+            </Fragment>
           ))}
         </tbody>
       </table>

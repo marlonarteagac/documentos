@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { API_URL } from "../api/config";
+
+const veoliaLogo = "https://upload.wikimedia.org/wikipedia/commons/c/c9/RGB_VEOLIA_HD.png";
+
 function Login() {
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
@@ -10,7 +13,7 @@ function Login() {
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // para evitar que el form recargue la página
+    e.preventDefault();
     setError("");
 
     try {
@@ -37,19 +40,21 @@ function Login() {
       }
     } catch (error) {
       console.error("Error en el login:", error);
-      setError("Error de conexión con el servidor");
+      setError("Credenciales incorrectas");
     }
   };
 
   return (
-    <div className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center">
-      <div className="card p-4 shadow" style={{ width: "350px" }}>
+    <div className="login-wrapper">
+      <div className="login-box">
+        <img src={veoliaLogo} alt="Logo Veolia" className="login-logo" />
+
         <h4 className="text-center mb-3">Iniciar Sesión</h4>
 
         {error && <div className="alert alert-danger">{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          <div className="mb-3">
+          <div className="mb-3 text-start">
             <label className="form-label">Usuario</label>
             <input
               type="text"
@@ -60,7 +65,7 @@ function Login() {
             />
           </div>
 
-          <div className="mb-3">
+          <div className="mb-3 text-start">
             <label className="form-label">Contraseña</label>
             <input
               type="password"
@@ -71,8 +76,8 @@ function Login() {
             />
           </div>
 
-          <button className="btn btn-danger w-100" type="submit">
-            Entrar
+          <button className="btn w-100 btn btn-sm btn-danger" type="submit">
+            Ingresar
           </button>
         </form>
       </div>
