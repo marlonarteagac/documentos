@@ -70,7 +70,7 @@ function AdminClientes() {
   return (
     <div className="container mt-4">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Lista de Clientes</h2>
+        <h2>Listado de Clientes</h2>
         <button className="btn btn-success" onClick={handleCrear}>
           Crear Cliente
         </button>

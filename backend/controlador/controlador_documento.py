@@ -55,16 +55,20 @@ def actualizar_documento(cliente_id, documento):
             doc.entidad = doc_data.get("entidad", doc.entidad)
             doc.categoria = doc_data.get("categoria", doc.categoria)
 
-            if "fecha_expedicion" in doc_data:
+            # 🔹 Convierte correctamente a date
+            if "fecha_expedicion" in doc_data and doc_data["fecha_expedicion"]:
                 doc.fecha_expedicion = datetime.strptime(
-                    doc_data["fecha_expedicion"], "%Y-%m-%d")
+                    doc_data["fecha_expedicion"], "%Y-%m-%d"
+                ).date()
 
-            if "fecha_vigencia" in doc_data:
+            if "fecha_vigencia" in doc_data and doc_data["fecha_vigencia"]:
                 doc.fecha_vigencia = datetime.strptime(
-                    doc_data["fecha_vigencia"], "%Y-%m-%d")
+                    doc_data["fecha_vigencia"], "%Y-%m-%d"
+                ).date()
 
             if "archivo_pdf" in doc_data and doc_data["archivo_pdf"] != doc.archivo_pdf:
                 doc.archivo_pdf = doc_data["archivo_pdf"]
+
         else:  # Si no existe, crear uno nuevo
             nuevo = Documento(
                 tipo=doc_data["tipo"],
@@ -72,13 +76,15 @@ def actualizar_documento(cliente_id, documento):
                 entidad=doc_data.get("entidad"),
                 categoria=doc_data.get("categoria"),
                 fecha_expedicion=datetime.strptime(
-                    doc_data["fecha_expedicion"], "%Y-%m-%d"),
+                    doc_data["fecha_expedicion"], "%Y-%m-%d"
+                ).date(),
                 fecha_vigencia=datetime.strptime(
-                    doc_data["fecha_vigencia"], "%Y-%m-%d"),
+                    doc_data["fecha_vigencia"], "%Y-%m-%d"
+                ).date(),
                 archivo_pdf=doc_data.get("archivo_pdf"),
                 cliente_id=cliente_id
             )
             db.session.add(nuevo)
 
-    db.session.commit()
+    db.session.commit()  
     return True

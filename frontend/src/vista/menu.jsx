@@ -39,6 +39,15 @@ function Menu() {
                   Administrar
                 </Link>
               </li>
+              
+            )}
+            {rol === "admin" && (
+              <li className="nav-item">
+                <Link className="nav-link" to="/admin/revisar/documentos">
+                  Notificaciones
+                </Link>
+              </li>
+              
             )}
           </ul>
 

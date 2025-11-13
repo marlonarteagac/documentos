@@ -12,6 +12,7 @@ import Cliente from "./componentes/cliente";
 import AdminClientes from "./componentes/admin_clientes";
 import FormularioCrearCliente from "./componentes/crear_cliente_documento";
 import Login from "./componentes/login";
+import AdminNotificaciones from "./componentes/admin_notificaciones";
 import RutaPrivada from "./componentes/ruta_privada";
 
 function App() {
@@ -46,11 +47,22 @@ function MainApp() {
               </RutaPrivada>
             }
           />
-          <Route path="/admin/clientes" element={
-            <RutaPrivada roles={["admin", "usuario"]}>
+          <Route
+            path="/admin/revisar/documentos"
+            element={
+              <RutaPrivada roles={["admin"]}>
+                <AdminNotificaciones />
+              </RutaPrivada>
+            }
+          />
+          <Route
+            path="/admin/clientes"
+            element={
+              <RutaPrivada roles={["admin", "usuario"]}>
                 <AdminClientes />
               </RutaPrivada>
-          } />
+            }
+          />
           <Route
             path="/admin/clientes/crear"
             element={<FormularioCrearCliente />}

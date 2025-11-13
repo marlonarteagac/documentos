@@ -1,4 +1,5 @@
 #Configuración de la app y BD
+from datetime import timedelta
 import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -12,7 +13,9 @@ if not os.path.exists(BD_DIR):
 
 class Config:
     JWT_SECRET_KEY = "f46a711c2090b92a6d0d6ae960e60fe47e56a5a670f5329aba22263117a358d1"
-    SECRET_KEY = "supersecretkey"
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
+
+    #SECRET_KEY = "supersecretkey"
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.join(BD_DIR, 'database.db')}"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     

@@ -11,6 +11,7 @@ from backend.vista.vista_admin_clientes import admin_clientes_bp
 from backend.vista.vista_login import login_bp
 from backend.vista.vista_areas import area_bp
 from backend.vista.vista_cargos import cargo_bp
+from backend.vista.vista_notificar_documento import notificaciones_bp
 from flask_cors import CORS
 
 
@@ -32,6 +33,7 @@ def create_app():
     app.register_blueprint(revisar_documentos_bp)
     app.register_blueprint(cargo_bp)
     app.register_blueprint(area_bp)
+    app.register_blueprint(notificaciones_bp)
 
     return app
 

@@ -14,8 +14,8 @@ function FormularioCrearCliente() {
     apellido: "",
     correo: "",
     telefono: "",
-    cargo: "", // cargo_id
-    area: "", // area_id
+    cargo: "", 
+    area: "", 
   });
 
   const [documentos, setDocumentos] = useState([

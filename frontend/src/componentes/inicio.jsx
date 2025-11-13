@@ -1,6 +1,6 @@
 // src/components/MensajeInicio.jsx
 import { useEffect, useState } from "react";
-import { obtenerInicio } from "../api/inicio";
+
 
 function MensajeInicio() {
   const [mensaje, setMensaje] = useState("Cargando...");
